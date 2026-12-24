@@ -188,9 +188,270 @@
         z-index: 9999 !important;
       }
     }
+
+    /* ---------- MIE KOCEK ANIMATED INTRO ---------- */
+    #mkIntroOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      background: radial-gradient(circle at 50% 42%, #FFFDF9 0%, #FAF5EE 58%, #F3E9DB 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #mkIntroOverlay.mk-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #mkIntroOverlay .mk-skip {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid #E8DCCB;
+      color: #6B5141;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    #mkIntroOverlay .mk-sound-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 253, 249, 0.9);
+      border: 1px solid #E8DCCB;
+      color: #6B5141;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #mkIntroOverlay .mk-dot {
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      animation: mkDotPop 2.4s ease-in-out infinite;
+    }
+    #mkIntroOverlay .mk-d1 { width: 8px; height: 8px; background: #DC2626; top: 30%; left: 18%; }
+    #mkIntroOverlay .mk-d2 { width: 6px; height: 6px; background: #F59E0B; top: 26%; right: 20%; animation-delay: 0.45s; }
+    #mkIntroOverlay .mk-d3 { width: 9px; height: 9px; background: #FB923C; bottom: 38%; left: 22%; animation-delay: 0.9s; }
+    #mkIntroOverlay .mk-d4 { width: 7px; height: 7px; background: #C2410C; bottom: 40%; right: 18%; animation-delay: 1.3s; }
+    @keyframes mkDotPop {
+      0%, 100% { transform: translateY(8px) scale(0.4); opacity: 0; }
+      35% { opacity: 0.72; transform: translateY(-10px) scale(1); }
+      70% { opacity: 0.3; transform: translateY(-22px) scale(0.8); }
+    }
+    #mkIntroOverlay .mk-logo-wrap {
+      position: relative;
+      width: 206px;
+      height: 206px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: mkLogoIn 0.7s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+    @keyframes mkLogoIn {
+      0% { opacity: 0; transform: scale(0.45) translateY(28px) rotate(-8deg); }
+      65% { opacity: 1; transform: scale(1.06) translateY(-6px) rotate(3deg); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    #mkIntroOverlay .mk-ring {
+      position: absolute;
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      background: #FFFDF9;
+      border: 2px solid #E8DCCB;
+      box-shadow: 0 18px 40px rgba(194, 65, 12, 0.12);
+      animation: mkRingPulse 2.1s ease-in-out infinite;
+    }
+    @keyframes mkRingPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+    #mkIntroOverlay .mk-svg { position: relative; z-index: 2; width: 176px; height: 176px; overflow: visible; }
+    #mkIntroOverlay .mk-bowl { transform-origin: 100px 135px; animation: mkBowlKocek 1.15s ease-in-out infinite; }
+    @keyframes mkBowlKocek {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      20% { transform: rotate(-5.5deg) translateY(-2px); }
+      45% { transform: rotate(5deg) translateY(1px); }
+      70% { transform: rotate(-3deg) translateY(-1px); }
+    }
+    #mkIntroOverlay .mk-noodles { transform-origin: 100px 105px; animation: mkNoodleSwirl 0.9s ease-in-out infinite; }
+    @keyframes mkNoodleSwirl {
+      0%, 100% { transform: translate(0, 0) scaleY(1); }
+      25% { transform: translate(-3px, -5px) scaleY(1.08); }
+      50% { transform: translate(2px, -2px) scaleY(0.96); }
+      75% { transform: translate(4px, -6px) scaleY(1.1); }
+    }
+    #mkIntroOverlay .mk-lift { transform-origin: 100px 92px; animation: mkLiftWiggle 0.9s ease-in-out infinite; }
+    @keyframes mkLiftWiggle {
+      0%, 100% { transform: translateY(0) scaleX(1); }
+      50% { transform: translateY(-9px) scaleX(0.94); }
+    }
+    #mkIntroOverlay .mk-stick1 { transform-origin: 148px 34px; animation: mkStirOne 0.85s ease-in-out infinite; }
+    @keyframes mkStirOne {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-11px, 5px) rotate(-13deg); }
+      50% { transform: translate(-2px, -4px) rotate(7deg); }
+      75% { transform: translate(9px, 3px) rotate(14deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    #mkIntroOverlay .mk-stick2 { transform-origin: 162px 54px; animation: mkStirTwo 0.85s ease-in-out infinite; }
+    @keyframes mkStirTwo {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-6px, -4px) rotate(-4deg); }
+      50% { transform: translate(6px, 5px) rotate(15deg); }
+      75% { transform: translate(-8px, 6px) rotate(-9deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    #mkIntroOverlay .mk-steam { opacity: 0; transform-origin: center bottom; }
+    #mkIntroOverlay .mk-s1 { animation: mkSteam 1.6s ease-out infinite 0.1s; }
+    #mkIntroOverlay .mk-s2 { animation: mkSteam 1.6s ease-out infinite 0.55s; }
+    #mkIntroOverlay .mk-s3 { animation: mkSteam 1.6s ease-out infinite 1.0s; }
+    @keyframes mkSteam {
+      0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+      35% { opacity: 0.78; }
+      100% { opacity: 0; transform: translateY(-20px) scale(1.15); }
+    }
+    #mkIntroOverlay .mk-word {
+      margin-top: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    #mkIntroOverlay .mk-ch {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(20px) scale(0.6);
+      animation: mkCharIn 0.55s cubic-bezier(0.22, 1.5, 0.36, 1) forwards, mkCharDance 1.8s ease-in-out infinite;
+    }
+    #mkIntroOverlay .mk-mie { color: #2B1B12; }
+    #mkIntroOverlay .mk-kocek { color: #DC2626; }
+    #mkIntroOverlay .mk-sp { width: 10px; }
+    #mkIntroOverlay .mk-c1 { animation-delay: 0.22s, 1.05s; }
+    #mkIntroOverlay .mk-c2 { animation-delay: 0.28s, 1.12s; }
+    #mkIntroOverlay .mk-c3 { animation-delay: 0.34s, 1.19s; }
+    #mkIntroOverlay .mk-c4 { animation-delay: 0.44s, 1.26s; }
+    #mkIntroOverlay .mk-c5 { animation-delay: 0.50s, 1.33s; }
+    #mkIntroOverlay .mk-c6 { animation-delay: 0.56s, 1.40s; }
+    #mkIntroOverlay .mk-c7 { animation-delay: 0.62s, 1.47s; }
+    #mkIntroOverlay .mk-c8 { animation-delay: 0.68s, 1.54s; }
+    @keyframes mkCharIn {
+      0% { opacity: 0; transform: translateY(22px) scale(0.55) rotate(-8deg); }
+      70% { opacity: 1; transform: translateY(-6px) scale(1.1) rotate(3deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes mkCharDance {
+      0%, 60%, 100% { transform: translateY(0) rotate(0deg); }
+      75% { transform: translateY(-7px) rotate(-4deg); }
+      88% { transform: translateY(0) rotate(3deg); }
+    }
+    #mkIntroOverlay .mk-tag {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6B5141;
+      opacity: 0;
+      animation: mkFadeUp 0.55s ease forwards 0.78s;
+    }
+    @keyframes mkFadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #mkIntroOverlay .mk-track {
+      margin-top: 22px;
+      width: 170px;
+      height: 6px;
+      border-radius: 999px;
+      background: #E8DCCB;
+      overflow: hidden;
+      opacity: 0;
+      animation: mkFadeUp 0.4s ease forwards 0.45s;
+    }
+    #mkIntroOverlay .mk-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #F59E0B, #C2410C, #DC2626);
+      animation: mkFill 3.4s cubic-bezier(0.35, 0.1, 0.25, 1) forwards 0.2s;
+    }
+    @keyframes mkFill {
+      0% { width: 0%; }
+      45% { width: 58%; }
+      78% { width: 85%; }
+      100% { width: 100%; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-cream text-espresso selection:bg-chili/20">
+  <div id="mkIntroOverlay" class="mk-hide" role="dialog" aria-label="Intro Mie Kocek">
+    <button id="mkIntroSkip" class="mk-skip" type="button">Lewati</button>
+    <span class="mk-dot mk-d1"></span>
+    <span class="mk-dot mk-d2"></span>
+    <span class="mk-dot mk-d3"></span>
+    <span class="mk-dot mk-d4"></span>
+    <div class="mk-logo-wrap">
+      <div class="mk-ring"></div>
+      <svg class="mk-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path class="mk-steam mk-s1" d="M74 72 C69 62, 79 56, 74 44" stroke="#E8DCCB" stroke-width="4" stroke-linecap="round"/>
+        <path class="mk-steam mk-s2" d="M97 64 C92 52, 102 46, 97 34" stroke="#DECBB3" stroke-width="4.5" stroke-linecap="round"/>
+        <path class="mk-steam mk-s3" d="M120 72 C115 62, 125 56, 120 44" stroke="#E8DCCB" stroke-width="4" stroke-linecap="round"/>
+        <g class="mk-stick1">
+          <path d="M148 34 L88 106" stroke="#2B1B12" stroke-width="7.5" stroke-linecap="round"/>
+          <path d="M148 34 L128 58" stroke="#D97706" stroke-width="7.5" stroke-linecap="round"/>
+        </g>
+        <g class="mk-stick2">
+          <path d="M162 54 L94 110" stroke="#4A2E1D" stroke-width="7" stroke-linecap="round"/>
+          <path d="M162 54 L140 72" stroke="#DC2626" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <g class="mk-bowl">
+          <ellipse cx="100" cy="108" rx="54" ry="15" fill="#7C2D12"/>
+          <g class="mk-noodles">
+            <path d="M56 108 C62 84, 138 84, 144 108 Z" fill="#FBBF24"/>
+            <path d="M62 104 C70 92, 84 96, 92 89 C100 83, 114 95, 124 89 C132 85, 136 96, 139 104" stroke="#D97706" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M68 108 C76 98, 92 106, 102 96 C112 88, 126 104, 134 99" stroke="#FEF3C7" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          </g>
+          <g class="mk-lift">
+            <path d="M88 94 C86 78, 96 78, 98 92" stroke="#FBBF24" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <path d="M98 95 C99 81, 109 80, 108 94" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </g>
+          <path d="M74 96 C78 90, 86 90, 88 94 C83 97, 77 98, 74 96 Z" fill="#DC2626"/>
+          <ellipse cx="122" cy="99" rx="10" ry="6.5" fill="#FFFDF9" stroke="#E8DCCB" stroke-width="1.5"/>
+          <circle cx="122" cy="99" r="3.2" fill="#F59E0B"/>
+          <path d="M44 108 C44 148, 69 164, 100 164 C131 164, 156 148, 156 108 Z" fill="#C2410C"/>
+          <ellipse cx="100" cy="108" rx="56" ry="13" fill="none" stroke="#2B1B12" stroke-width="4.5"/>
+          <path d="M45 110 C45 147, 70 163, 100 163 C130 163, 155 147, 155 110" stroke="#2B1B12" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <path d="M56 126 Q72 134, 88 126 T120 126 T144 126" stroke="#FAF5EE" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.92"/>
+          <path d="M80 163 L84 171 L116 171 L120 163 Z" fill="#2B1B12"/>
+        </g>
+      </svg>
+    </div>
+    <div class="mk-word" aria-label="Mie Kocek">
+      <span class="mk-ch mk-mie mk-c1">M</span><span class="mk-ch mk-mie mk-c2">i</span><span class="mk-ch mk-mie mk-c3">e</span><span class="mk-sp"></span><span class="mk-ch mk-kocek mk-c4">K</span><span class="mk-ch mk-kocek mk-c5">o</span><span class="mk-ch mk-kocek mk-c6">c</span><span class="mk-ch mk-kocek mk-c7">e</span><span class="mk-ch mk-kocek mk-c8">k</span>
+    </div>
+    <p class="mk-tag">Lagi dikocok hangat... sebentar ya! 🍜</p>
+    <div class="mk-track"><div class="mk-fill"></div></div>
+    <div id="mkSoundHint" class="mk-sound-hint">🔊 Ketuk layar untuk suara intro</div>
+  </div>
+
 
   <!-- HEADER -->
   <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-sand">
@@ -896,7 +1157,9 @@
           bestCatch: 0,
           bestShake: 0,
           muted: false,
-          sellerUnlocked: false
+          sellerUnlocked: false,
+          sellerModalOpen: false,
+          lastView: 'home'
         };
       }
 
@@ -1181,9 +1444,22 @@
       }
 
       // ---------- NAVIGATION ----------
+      const VALID_VIEWS = ['home', 'wheel', 'catch', 'shake', 'vouchers'];
+      function setUrlHash(tag) {
+        try {
+          const next = (!tag || tag === 'home') ? (window.location.pathname + window.location.search) : ('#' + tag);
+          if (window.location.hash !== (tag && tag !== 'home' ? '#' + tag : '')) {
+            window.history.replaceState(null, '', next);
+          }
+        } catch (e) {}
+      }
       let currentView = 'home';
       function navigate(viewName) {
+        if (!VALID_VIEWS.includes(viewName)) viewName = 'home';
         currentView = viewName;
+        state.lastView = viewName;
+        saveState();
+        if (!state.sellerModalOpen) setUrlHash(viewName);
         if (viewName !== 'catch' && catchGame.running) stopCatchGame(false);
         document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
         const target = document.getElementById('view-' + viewName);
@@ -2243,6 +2519,9 @@
 
       // ---------- SELLER PANEL ----------
       function openSellerModal() {
+        state.sellerModalOpen = true;
+        saveState();
+        setUrlHash('seller');
         document.getElementById('sellerModal').classList.remove('hidden');
         if (state.sellerUnlocked) {
           document.getElementById('sellerPinGate').classList.add('hidden');
@@ -2256,6 +2535,9 @@
       }
       document.getElementById('openSellerBtn').addEventListener('click', openSellerModal);
       document.getElementById('sellerModalCloseBtn').addEventListener('click', () => {
+        state.sellerModalOpen = false;
+        saveState();
+        setUrlHash(currentView);
         document.getElementById('sellerModal').classList.add('hidden');
       });
 
@@ -2513,19 +2795,39 @@
         }, 120);
       });
 
-      // Safe automatic fullscreen request on Chrome after first user gesture
-      let triedAutoFullscreen = false;
+      // Automatic fullscreen on first valid user gesture (browser policy requires click/touchend)
+      const isStandaloneMode = () =>
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+        window.navigator.standalone === true;
+      let userExitedFullscreen = false;
+      let fsEnteredOnce = false;
+      document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) {
+          fsEnteredOnce = true;
+        } else if (fsEnteredOnce) {
+          userExitedFullscreen = true;
+        }
+      });
       function tryEnterFullscreen() {
-        if (triedAutoFullscreen) return;
-        triedAutoFullscreen = true;
+        if (isStandaloneMode() || userExitedFullscreen) return;
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) return;
+        const el = document.documentElement;
         try {
-          const el = document.documentElement;
-          if (!document.fullscreenElement && el.requestFullscreen) {
-            el.requestFullscreen().catch(() => {});
+          if (el.requestFullscreen) {
+            const p = el.requestFullscreen({ navigationUI: 'hide' });
+            if (p && typeof p.then === 'function') {
+              p.then(() => { fsEnteredOnce = true; }).catch(() => {});
+            }
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
           }
         } catch (e) {}
       }
-      document.addEventListener('pointerdown', tryEnterFullscreen, { once: true, passive: true });
+      ['click', 'touchend'].forEach(evt => {
+        document.addEventListener(evt, tryEnterFullscreen, { passive: true });
+      });
 
       document.getElementById('resetAllDemoBtn').addEventListener('click', () => {
         const fresh = createDefaultState();
@@ -2539,11 +2841,114 @@
         showToast('Data berhasil di-reset.');
       });
 
+      // ---------- ANIMATED INTRO & 4S SOUND ----------
+      let introSoundPlayed = false;
+      function playIntroSound() {
+        if (introSoundPlayed || state.muted) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        introSoundPlayed = true;
+        const hint = document.getElementById('mkSoundHint');
+        if (hint) hint.style.display = 'none';
+        try {
+          const now = ctx.currentTime + 0.03;
+          const scheduleTone = (st, dur, f0, f1, amp, kind) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = kind === 'marimba' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(f0, now + st);
+            if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), now + st + dur);
+            g.gain.setValueAtTime(0.0001, now + st);
+            g.gain.linearRampToValueAtTime(amp, now + st + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + st + dur);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + st);
+            osc.stop(now + st + dur + 0.02);
+          };
+          // 0.0 - 1.7s: playful chopstick taps on bowl
+          const taps = [
+            [0.08, 820, 610, 0.14], [0.26, 1080, 790, 0.13], [0.44, 900, 680, 0.14],
+            [0.64, 1180, 840, 0.13], [0.84, 960, 700, 0.15], [1.02, 1260, 910, 0.14],
+            [1.20, 1040, 770, 0.14], [1.38, 1340, 960, 0.13], [1.56, 1480, 1060, 0.15]
+          ];
+          taps.forEach(([st, f0, f1, a]) => {
+            scheduleTone(st, 0.095, f0, f1, a, 'sine');
+            scheduleTone(st, 0.05, f0 * 2.1, f1 * 2.0, a * 0.25, 'sine');
+          });
+          // 1.75 - 2.85s: bouncy rising pop notes for "M-i-e  K-o-c-e-k"
+          const pops = [
+            [1.76, 392, 523.25], [1.92, 440, 587.33], [2.08, 493.88, 659.25],
+            [2.30, 523.25, 783.99], [2.44, 587.33, 880], [2.58, 659.25, 987.77], [2.72, 783.99, 1046.5]
+          ];
+          pops.forEach(([st, f0, f1]) => {
+            scheduleTone(st, 0.15, f0, f1, 0.13, 'sine');
+            scheduleTone(st, 0.24, f1, f1, 0.11, 'marimba');
+          });
+          // 2.9 - 3.9s: bright closing marimba & chime chord
+          scheduleTone(2.90, 0.36, 1046.5, 1046.5, 0.16, 'marimba');
+          scheduleTone(3.06, 0.36, 1318.51, 1318.51, 0.16, 'marimba');
+          scheduleTone(3.22, 0.72, 1567.98, 1567.98, 0.20, 'sine');
+          scheduleTone(3.22, 0.72, 523.25, 523.25, 0.11, 'marimba');
+          scheduleTone(3.22, 0.72, 659.25, 659.25, 0.10, 'marimba');
+          scheduleTone(3.46, 0.42, 2093.0, 2093.0, 0.08, 'sine');
+          scheduleTone(3.56, 0.36, 2637.02, 2637.02, 0.06, 'sine');
+        } catch (e) {}
+      }
+
+      function setupIntroSplash() {
+        const ov = document.getElementById('mkIntroOverlay');
+        if (!ov) return;
+        let alreadySeen = false;
+        try { alreadySeen = sessionStorage.getItem('mie_kocek_intro_seen') === '1'; } catch (e) {}
+        const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+        const isDeepRefresh = Boolean(rawHash && rawHash !== 'home') || (!!state.sellerModalOpen && !!state.sellerUnlocked);
+        if (alreadySeen || isDeepRefresh) {
+          ov.remove();
+          return;
+        }
+        try { sessionStorage.setItem('mie_kocek_intro_seen', '1'); } catch (e) {}
+        ov.classList.remove('mk-hide');
+        let closed = false;
+        const closeIntro = () => {
+          if (closed) return;
+          closed = true;
+          ov.classList.add('mk-hide');
+          setTimeout(() => { try { ov.remove(); } catch (e) {} }, 480);
+        };
+        const skipBtn = document.getElementById('mkIntroSkip');
+        if (skipBtn) skipBtn.addEventListener('click', (e) => { e.stopPropagation(); closeIntro(); });
+        ov.addEventListener('click', () => { playIntroSound(); }, { passive: true });
+        ov.addEventListener('touchend', () => { playIntroSound(); }, { passive: true });
+        // Attempt playback immediately (works in environments allowing autoplay)
+        setTimeout(() => {
+          try {
+            if (!state.muted) {
+              const ctx = new (window.AudioContext || window.webkitAudioContext)();
+              if (ctx.state === 'running') {
+                audioCtx = ctx;
+                playIntroSound();
+              } else {
+                try { ctx.close(); } catch (e) {}
+              }
+            }
+          } catch (e) {}
+        }, 60);
+        setTimeout(closeIntro, 3900);
+      }
+
       // ---------- INIT ----------
       window.addEventListener('load', () => {
         syncMuteIcon();
         drawWheel();
-        navigate('home');
+        const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+        const wantSeller = (rawHash === 'seller') || (!!state.sellerModalOpen && !!state.sellerUnlocked);
+        const startView = VALID_VIEWS.includes(rawHash)
+          ? rawHash
+          : (VALID_VIEWS.includes(state.lastView) ? state.lastView : 'home');
+        navigate(startView);
+        setupIntroSplash();
+        if (wantSeller) openSellerModal();
         updateDbStatusPill();
         if (typeof syncFromSupabase === 'function') syncFromSupabase();
         setTimeout(showNextActivity, 2500);
