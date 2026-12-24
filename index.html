@@ -11,14 +11,7 @@
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
-  <script>
-    // Kredensial Supabase ditanam langsung (inline) agar tidak butuh fetch config.js.
-    // Kalau ganti project Supabase, ganti 2 nilai di bawah ini.
-    window.MIE_KOCEK_CONFIG = {
-      SUPABASE_URL: 'https://wmoynlmhwvhflzmsahoh.supabase.co',
-      SUPABASE_ANON_KEY: 'sb_publishable_Ng0NkQ320-TyiJqv6OAj5Q_n5nLKNAi'
-    };
-  </script>
+  <script src="config.js"></script>
   <title>Mie Kocek — Hiburan Antrian & Promo</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -974,28 +967,57 @@
         saveState();
       }
       const supaCfg = window.MIE_KOCEK_CONFIG || {};
+      const cleanUrl = String(supaCfg.SUPABASE_URL || '').trim();
+      const cleanKey = String(supaCfg.SUPABASE_ANON_KEY || '').trim();
       const supaReady = Boolean(
         window.supabase &&
-        supaCfg.SUPABASE_URL &&
-        supaCfg.SUPABASE_ANON_KEY &&
-        supaCfg.SUPABASE_URL.startsWith('http') &&
-        !supaCfg.SUPABASE_URL.includes('ISI_SUPABASE')
+        typeof window.supabase.createClient === 'function' &&
+        /^https?:\/\//i.test(cleanUrl) &&
+        cleanKey.length > 20 &&
+        !cleanUrl.includes('ISI_SUPABASE') &&
+        !cleanKey.includes('ISI_SUPABASE')
       );
-      const db = supaReady ? window.supabase.createClient(supaCfg.SUPABASE_URL, supaCfg.SUPABASE_ANON_KEY) : null;
+      let db = null;
+      let dbStatusText = '🟠 Mode Lokal — isi config.js untuk sinkron lintas HP';
+      let dbStatusCls = 'px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 text-center';
+      if (supaReady) {
+        try {
+          db = window.supabase.createClient(cleanUrl, cleanKey);
+          dbStatusText = '🟡 Menghubungkan ke Supabase...';
+        } catch (err) {
+          db = null;
+          dbStatusText = '🔴 Gagal inisialisasi Supabase: cek config.js';
+          dbStatusCls = 'px-3 py-1.5 rounded-xl border border-red-300 bg-red-50 text-[11px] font-bold text-red-700 text-center';
+        }
+      }
 
       function updateDbStatusPill() {
         const el = document.getElementById('supabaseStatusPill');
         if (!el) return;
-        if (db) {
-          el.textContent = '🟢 Database Online Aktif (Supabase)';
-          el.className = 'px-3 py-1.5 rounded-xl border border-green-300 bg-green-50 text-[11px] font-bold text-green-800 text-center';
-        } else {
-          el.textContent = '🟠 Mode Lokal — isi config.js untuk sinkron lintas HP';
-          el.className = 'px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 text-center';
+        el.textContent = dbStatusText;
+        el.className = dbStatusCls;
+      }
+
+      async function pingSupabase() {
+        if (!db) { updateDbStatusPill(); return; }
+        try {
+          const { error } = await db.from('app_settings').select('id').eq('id', 1).maybeSingle();
+          if (error) {
+            dbStatusText = '🔴 Error Supabase: ' + (error.message || 'cek SQL/RLS');
+            dbStatusCls = 'px-3 py-1.5 rounded-xl border border-red-300 bg-red-50 text-[11px] font-bold text-red-700 text-center';
+          } else {
+            dbStatusText = '🟢 Database Online Aktif (Supabase)';
+            dbStatusCls = 'px-3 py-1.5 rounded-xl border border-green-300 bg-green-50 text-[11px] font-bold text-green-800 text-center';
+          }
+        } catch (e) {
+          dbStatusText = '🔴 Koneksi Supabase terputus';
+          dbStatusCls = 'px-3 py-1.5 rounded-xl border border-red-300 bg-red-50 text-[11px] font-bold text-red-700 text-center';
         }
+        updateDbStatusPill();
       }
 
       async function syncFromSupabase() {
+        await pingSupabase();
         if (!db) return;
         try {
           const [codesRes, vouchRes, lbRes, setRes] = await Promise.all([
@@ -1101,43 +1123,6 @@
           saveState();
         }
         return granted;
-      }
-      if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
-      if (!Array.isArray(state.catchScores)) state.catchScores = [];
-      if (!Array.isArray(state.shakeScores)) state.shakeScores = [];
-      if (typeof state.nickname !== 'string') state.nickname = '';
-
-      const TARGET_CATCH_LB = [
-        { name: 'Juara Dapur', score: 200, isTarget: true },
-        { name: 'Jagoan Pedas', score: 140, isTarget: true },
-        { name: 'Pemula Mie', score: 80, isTarget: true }
-      ];
-      const TARGET_SHAKE_LB = [
-        { name: 'Raja Kocek', score: 95, isTarget: true },
-        { name: 'Tangan Kilat', score: 70, isTarget: true },
-        { name: 'Pengocok Pemula', score: 45, isTarget: true }
-      ];
-
-      function pushActivity(icon, text) {
-        state.recentEvents.unshift({ icon, text, ts: Date.now() });
-        if (state.recentEvents.length > 8) state.recentEvents.length = 8;
-        saveState();
-      }
-      function getPlayerName() {
-        return state.nickname && state.nickname.trim() ? state.nickname.trim() : 'Kamu';
-      }
-      function recordScore(type, score) {
-        if (score <= 0) return;
-        const arr = type === 'catch' ? state.catchScores : state.shakeScores;
-        const name = getPlayerName();
-        const existing = arr.find(e => e.isMe);
-        if (existing) {
-          existing.name = name;
-          if (score > existing.score) existing.score = score;
-        } else {
-          arr.push({ name, score, isMe: true, isTarget: false });
-        }
-        saveState();
       }
       ensureKoinDay();
 
@@ -1270,44 +1255,7 @@
         }
         document.getElementById('catchBestInline').textContent = state.bestCatch;
         document.getElementById('shakeBestBadge').textContent = state.bestShake;
-        if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
-      if (!Array.isArray(state.catchScores)) state.catchScores = [];
-      if (!Array.isArray(state.shakeScores)) state.shakeScores = [];
-      if (typeof state.nickname !== 'string') state.nickname = '';
-
-      const TARGET_CATCH_LB = [
-        { name: 'Juara Dapur', score: 200, isTarget: true },
-        { name: 'Jagoan Pedas', score: 140, isTarget: true },
-        { name: 'Pemula Mie', score: 80, isTarget: true }
-      ];
-      const TARGET_SHAKE_LB = [
-        { name: 'Raja Kocek', score: 95, isTarget: true },
-        { name: 'Tangan Kilat', score: 70, isTarget: true },
-        { name: 'Pengocok Pemula', score: 45, isTarget: true }
-      ];
-
-      function pushActivity(icon, text) {
-        state.recentEvents.unshift({ icon, text, ts: Date.now() });
-        if (state.recentEvents.length > 8) state.recentEvents.length = 8;
-        saveState();
-      }
-      function getPlayerName() {
-        return state.nickname && state.nickname.trim() ? state.nickname.trim() : 'Kamu';
-      }
-      function recordScore(type, score) {
-        if (score <= 0) return;
-        const arr = type === 'catch' ? state.catchScores : state.shakeScores;
-        const name = getPlayerName();
-        const existing = arr.find(e => e.isMe);
-        if (existing) {
-          existing.name = name;
-          if (score > existing.score) existing.score = score;
-        } else {
-          arr.push({ name, score, isMe: true, isTarget: false });
-        }
-        saveState();
-      }
-      ensureKoinDay();
+        ensureKoinDay();
         document.getElementById('homeKoinCount').textContent = state.koin || 0;
         const cLeft = Math.max(0, DAILY_PLAY_CAP - (state.catchPlaysToday || 0));
         const sLeft = Math.max(0, DAILY_PLAY_CAP - (state.shakePlaysToday || 0));
@@ -1689,44 +1637,7 @@
       }
 
       function startCatchGame() {
-        if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
-      if (!Array.isArray(state.catchScores)) state.catchScores = [];
-      if (!Array.isArray(state.shakeScores)) state.shakeScores = [];
-      if (typeof state.nickname !== 'string') state.nickname = '';
-
-      const TARGET_CATCH_LB = [
-        { name: 'Juara Dapur', score: 200, isTarget: true },
-        { name: 'Jagoan Pedas', score: 140, isTarget: true },
-        { name: 'Pemula Mie', score: 80, isTarget: true }
-      ];
-      const TARGET_SHAKE_LB = [
-        { name: 'Raja Kocek', score: 95, isTarget: true },
-        { name: 'Tangan Kilat', score: 70, isTarget: true },
-        { name: 'Pengocok Pemula', score: 45, isTarget: true }
-      ];
-
-      function pushActivity(icon, text) {
-        state.recentEvents.unshift({ icon, text, ts: Date.now() });
-        if (state.recentEvents.length > 8) state.recentEvents.length = 8;
-        saveState();
-      }
-      function getPlayerName() {
-        return state.nickname && state.nickname.trim() ? state.nickname.trim() : 'Kamu';
-      }
-      function recordScore(type, score) {
-        if (score <= 0) return;
-        const arr = type === 'catch' ? state.catchScores : state.shakeScores;
-        const name = getPlayerName();
-        const existing = arr.find(e => e.isMe);
-        if (existing) {
-          existing.name = name;
-          if (score > existing.score) existing.score = score;
-        } else {
-          arr.push({ name, score, isMe: true, isTarget: false });
-        }
-        saveState();
-      }
-      ensureKoinDay();
+        ensureKoinDay();
         if ((state.catchPlaysToday || 0) >= DAILY_PLAY_CAP) {
           showToast('Jatah main Tangkap Mie hari ini sudah habis (3/3). Kembali besok ya!');
           updateSummaryUI();
@@ -1791,7 +1702,7 @@
             const it = catchGame.items[i];
             it.y += it.vy * dt;
             // Collision check
-            if (it.y >= bowlY - 12 && it.y <= bowlY + 24 && Math.abs(it.x - catchGame.bowlX) <= catchGame.bowlW / 2 + 10) {
+            if (it.y >= bowlY - 22 && it.y <= bowlY + 30 && Math.abs(it.x - catchGame.bowlX) <= catchGame.bowlW / 2 + 12) {
               if (it.bad) {
                 catchGame.lives -= 1;
                 playLoseSound();
@@ -1842,7 +1753,7 @@
             updateSummaryUI();
           }
           recordScore('catch', catchGame.score);
-          dbUpsertScore('catch', catchGame.score);
+          dbUpsertScore('catch', Math.max(state.bestCatch || 0, catchGame.score));
           if (catchGame.score > 0) pushActivity('🍜', `${getPlayerName()} cetak ${catchGame.score} poin di Tangkap Mie!`);
           const earnedKoin = awardKoin(Math.floor(catchGame.score / 50));
           updateSummaryUI();
@@ -1925,44 +1836,7 @@
         if (shakeState.finished) return;
         ensureAudio();
         if (!shakeState.running) {
-          if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
-      if (!Array.isArray(state.catchScores)) state.catchScores = [];
-      if (!Array.isArray(state.shakeScores)) state.shakeScores = [];
-      if (typeof state.nickname !== 'string') state.nickname = '';
-
-      const TARGET_CATCH_LB = [
-        { name: 'Juara Dapur', score: 200, isTarget: true },
-        { name: 'Jagoan Pedas', score: 140, isTarget: true },
-        { name: 'Pemula Mie', score: 80, isTarget: true }
-      ];
-      const TARGET_SHAKE_LB = [
-        { name: 'Raja Kocek', score: 95, isTarget: true },
-        { name: 'Tangan Kilat', score: 70, isTarget: true },
-        { name: 'Pengocok Pemula', score: 45, isTarget: true }
-      ];
-
-      function pushActivity(icon, text) {
-        state.recentEvents.unshift({ icon, text, ts: Date.now() });
-        if (state.recentEvents.length > 8) state.recentEvents.length = 8;
-        saveState();
-      }
-      function getPlayerName() {
-        return state.nickname && state.nickname.trim() ? state.nickname.trim() : 'Kamu';
-      }
-      function recordScore(type, score) {
-        if (score <= 0) return;
-        const arr = type === 'catch' ? state.catchScores : state.shakeScores;
-        const name = getPlayerName();
-        const existing = arr.find(e => e.isMe);
-        if (existing) {
-          existing.name = name;
-          if (score > existing.score) existing.score = score;
-        } else {
-          arr.push({ name, score, isMe: true, isTarget: false });
-        }
-        saveState();
-      }
-      ensureKoinDay();
+          ensureKoinDay();
           if ((state.shakePlaysToday || 0) >= DAILY_PLAY_CAP) {
             showToast('Jatah main Kocek Mangkok hari ini sudah habis (3/3). Kembali besok ya!');
             document.getElementById('shakeRankBadge').textContent = 'Jatah hari ini habis (3/3)';
@@ -1992,7 +1866,7 @@
                 playPop();
               }
               recordScore('shake', shakeState.count);
-              dbUpsertScore('shake', shakeState.count);
+              dbUpsertScore('shake', Math.max(state.bestShake || 0, shakeState.count));
               if (shakeState.count > 0) pushActivity('🥢', `${getPlayerName()} mengocok ${shakeState.count}x di Kocek Mangkok!`);
               const earnedKoin = awardKoin(Math.floor(shakeState.count / 25));
               updateSummaryUI();
@@ -2113,44 +1987,7 @@
 
       // ---------- VOUCHERS ----------
       function renderKoinShop() {
-        if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
-      if (!Array.isArray(state.catchScores)) state.catchScores = [];
-      if (!Array.isArray(state.shakeScores)) state.shakeScores = [];
-      if (typeof state.nickname !== 'string') state.nickname = '';
-
-      const TARGET_CATCH_LB = [
-        { name: 'Juara Dapur', score: 200, isTarget: true },
-        { name: 'Jagoan Pedas', score: 140, isTarget: true },
-        { name: 'Pemula Mie', score: 80, isTarget: true }
-      ];
-      const TARGET_SHAKE_LB = [
-        { name: 'Raja Kocek', score: 95, isTarget: true },
-        { name: 'Tangan Kilat', score: 70, isTarget: true },
-        { name: 'Pengocok Pemula', score: 45, isTarget: true }
-      ];
-
-      function pushActivity(icon, text) {
-        state.recentEvents.unshift({ icon, text, ts: Date.now() });
-        if (state.recentEvents.length > 8) state.recentEvents.length = 8;
-        saveState();
-      }
-      function getPlayerName() {
-        return state.nickname && state.nickname.trim() ? state.nickname.trim() : 'Kamu';
-      }
-      function recordScore(type, score) {
-        if (score <= 0) return;
-        const arr = type === 'catch' ? state.catchScores : state.shakeScores;
-        const name = getPlayerName();
-        const existing = arr.find(e => e.isMe);
-        if (existing) {
-          existing.name = name;
-          if (score > existing.score) existing.score = score;
-        } else {
-          arr.push({ name, score, isMe: true, isTarget: false });
-        }
-        saveState();
-      }
-      ensureKoinDay();
+        ensureKoinDay();
         document.getElementById('koinBalanceText').textContent = state.koin || 0;
         document.getElementById('koinDailyCapText').textContent = `Hari ini: ${state.koinToday}/${KOIN_DAILY_CAP}`;
         const grid = document.getElementById('koinShopGrid');
@@ -2453,8 +2290,8 @@
         document.getElementById('statAvgCost').textContent = 'Rp' + calcAvgCost(state.prizes).toLocaleString('id-ID');
         updateDbStatusPill();
         document.getElementById('jackpotCapInput').value = state.jackpotCap;
-        renderSellerVoucherList();
-        initSellerQr();
+        try { renderSellerVoucherList(); } catch (e) {}
+        try { initSellerQr(); } catch (e) {}
 
         const codesDiv = document.getElementById('sellerCodesList');
         const statsDiv = document.getElementById('sellerCodesStats');
@@ -2576,8 +2413,8 @@
               found.claimed = false;
               dbUpsertVoucher(found);
               saveState();
-              renderSellerVoucherList();
-        initSellerQr();
+              try { renderSellerVoucherList(); } catch (e) {}
+        try { initSellerQr(); } catch (e) {}
               renderVouchers();
               updateSummaryUI();
               showToast(`Voucher ${id} diterima & ditandai terpakai.`);
