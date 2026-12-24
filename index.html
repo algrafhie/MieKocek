@@ -922,6 +922,18 @@
         }
       }
       function awardKoin(amount) {
+        ensureKoinDay();
+        const rem = Math.max(0, KOIN_DAILY_CAP - state.koinToday);
+        const granted = Math.min(rem, Math.max(0, Math.floor(amount)));
+        if (granted > 0) {
+          state.koin += granted;
+          state.koinToday += granted;
+          saveState();
+        }
+        return granted;
+      }
+      ensureKoinDay();
+
         if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
       if (!Array.isArray(state.catchScores)) state.catchScores = [];
       if (!Array.isArray(state.shakeScores)) state.shakeScores = [];
@@ -959,7 +971,6 @@
         }
         saveState();
       }
-      ensureKoinDay();
 
       // ---------- SUPABASE OPTIONAL SYNC ----------
       if (!state.deviceId) {
@@ -1115,16 +1126,7 @@
           });
         } catch (e) {}
       }
-        const rem = Math.max(0, KOIN_DAILY_CAP - state.koinToday);
-        const granted = Math.min(rem, Math.max(0, Math.floor(amount)));
-        if (granted > 0) {
-          state.koin += granted;
-          state.koinToday += granted;
-          saveState();
-        }
-        return granted;
-      }
-      ensureKoinDay();
+
 
       // ---------- AUDIO (Web Audio API) ----------
       let audioCtx = null;
@@ -2531,6 +2533,8 @@
         syncMuteIcon();
         drawWheel();
         navigate('home');
+        updateDbStatusPill();
+        if (typeof syncFromSupabase === 'function') syncFromSupabase();
         setTimeout(showNextActivity, 2500);
         setInterval(showNextActivity, 9500);
       });
