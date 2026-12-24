@@ -1,0 +1,16 @@
+{
+  "name": "Mie Kocek",
+  "short_name": "Mie Kocek",
+  "description": "Hiburan antrian & promo Mie Kocek",
+  "display": "standalone",
+  "start_url": ".",
+  "background_color": "#FAF5EE",
+  "theme_color": "#C2410C",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
