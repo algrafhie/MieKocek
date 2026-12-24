@@ -887,6 +887,7 @@
           handedCodes: [],
           issuedCodes: Array.from({ length: 5 }, () => { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let o = ''; for (let i = 0; i < 5; i++) o += ch[Math.floor(Math.random() * ch.length)]; return o; }),
           vouchers: [],
+          myVoucherIds: [],
           prizes: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
           nickname: '',
           recentEvents: [],
@@ -906,6 +907,13 @@
       }
       if (!Array.isArray(state.handedCodes)) {
         state.handedCodes = [];
+      }
+      if (!Array.isArray(state.myVoucherIds)) {
+        state.myVoucherIds = [];
+      }
+      function getMyVouchers() {
+        const owned = new Set(state.myVoucherIds);
+        return state.vouchers.filter(v => owned.has(v.id));
       }
       function todayKey() {
         const d = new Date();
@@ -1238,7 +1246,7 @@
 
       // ---------- SUMMARY UI ----------
       function getActiveVoucherCount() {
-        return state.vouchers.filter(v => !v.used).length;
+        return getMyVouchers().filter(v => !v.used).length;
       }
       function updateSummaryUI() {
         const activeCount = getActiveVoucherCount();
@@ -1488,6 +1496,7 @@
             used: false
           };
           state.vouchers.unshift(createdVoucher);
+          if (!state.myVoucherIds.includes(createdVoucher.id)) state.myVoucherIds.push(createdVoucher.id);
           dbUpsertVoucher(createdVoucher);
           dbUpdateSettings();
           playWinSound();
@@ -2025,6 +2034,7 @@
               used: false
             };
             state.vouchers.unshift(v);
+            if (!state.myVoucherIds.includes(v.id)) state.myVoucherIds.push(v.id);
             dbUpsertVoucher(v);
             saveState();
             playWinSound();
@@ -2131,7 +2141,8 @@
         renderLeaderboard();
         const container = document.getElementById('voucherListContainer');
         container.innerHTML = '';
-        if (state.vouchers.length === 0) {
+        const myVouchers = getMyVouchers();
+        if (myVouchers.length === 0) {
           container.innerHTML = `
             <div class="bg-paper border border-dashed border-sand rounded-2xl p-8 text-center space-y-2">
               <div class="text-3xl">🎟️</div>
@@ -2141,7 +2152,7 @@
           `;
           return;
         }
-        state.vouchers.forEach(v => {
+        myVouchers.forEach(v => {
           const isClaimed = !v.used && !!v.claimed;
           const badgeCls = v.used
             ? 'bg-sand text-cocoa'
