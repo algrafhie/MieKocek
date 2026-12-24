@@ -222,21 +222,6 @@
       border-radius: 999px;
       cursor: pointer;
     }
-    #mkIntroOverlay .mk-sound-hint {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 253, 249, 0.9);
-      border: 1px solid #E8DCCB;
-      color: #6B5141;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      white-space: nowrap;
-      pointer-events: none;
-    }
     #mkIntroOverlay .mk-dot {
       position: absolute;
       border-radius: 999px;
@@ -449,7 +434,6 @@
     </div>
     <p class="mk-tag">Lagi dikocok hangat... sebentar ya! 🍜</p>
     <div class="mk-track"><div class="mk-fill"></div></div>
-    <div id="mkSoundHint" class="mk-sound-hint">🔊 Ketuk layar untuk suara intro</div>
   </div>
 
 
@@ -2920,20 +2904,21 @@
         if (skipBtn) skipBtn.addEventListener('click', (e) => { e.stopPropagation(); closeIntro(); });
         ov.addEventListener('click', () => { playIntroSound(); }, { passive: true });
         ov.addEventListener('touchend', () => { playIntroSound(); }, { passive: true });
-        // Attempt playback immediately (works in environments allowing autoplay)
-        setTimeout(() => {
-          try {
-            if (!state.muted) {
-              const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        // Attempt immediate autoplay on open (no prompt banner)
+        try {
+          if (!state.muted) {
+            const ctx = ensureAudio();
+            if (ctx) {
               if (ctx.state === 'running') {
-                audioCtx = ctx;
                 playIntroSound();
               } else {
-                try { ctx.close(); } catch (e) {}
+                ctx.resume().then(() => {
+                  if (ctx.state === 'running') playIntroSound();
+                }).catch(() => {});
               }
             }
-          } catch (e) {}
-        }, 60);
+          }
+        } catch (e) {}
         setTimeout(closeIntro, 3900);
       }
 
