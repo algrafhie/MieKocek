@@ -701,27 +701,39 @@
           </div>
         </div>
 
-        <!-- On-screen Touch Controls -->
-        <div class="flex items-center justify-between gap-3">
-          <button id="catchLeftBtn" type="button" class="flex-1 py-3 rounded-xl bg-cream border border-sand font-extrabold text-espresso text-base active:bg-sand transition select-none">
-            ← Kiri
-          </button>
-          <div class="hidden sm:flex items-center gap-2 text-[11px] text-cocoa font-medium px-2">
-            <span>Terbaik: <strong id="catchBestInline" class="text-espresso">0</strong></span>
-          </div>
-          <button id="catchRightBtn" type="button" class="flex-1 py-3 rounded-xl bg-cream border border-sand font-extrabold text-espresso text-base active:bg-sand transition select-none">
-            Kanan →
-          </button>
+        <!-- Swipe Hint (buttons removed for clean direct touch drag) -->
+        <div class="text-center text-[11px] font-medium text-cocoa py-0.5">
+          Geser jari di area main untuk menggerakkan mangkok <span class="hidden">· Terbaik: <strong id="catchBestInline">0</strong></span>
         </div>
       </div>
 
-      <!-- Item Guide -->
-      <div class="grid grid-cols-5 gap-1.5 text-[10px] sm:text-xs text-center shrink-0">
-        <div class="bg-paper border border-sand rounded-xl py-2 px-1.5 font-semibold">🍜 Mie <span class="text-basil">+10</span></div>
-        <div class="bg-paper border border-sand rounded-xl py-2 px-1.5 font-semibold">🍘 Kerupuk <span class="text-basil">+15</span></div>
-        <div class="bg-paper border border-sand rounded-xl py-2 px-1.5 font-semibold">🥚 Telur <span class="text-basil">+20</span></div>
-        <div class="bg-paper border border-sand rounded-xl py-2 px-1.5 font-semibold">🌶️ Cabe <span class="text-chili">+25</span></div>
-        <div class="bg-paper border border-sand rounded-xl py-1.5 px-1 font-semibold">🪨/🔥 <span class="text-red-600">-1❤️</span></div>
+      <!-- Item Guide (Uniform 5-column cards) -->
+      <div class="grid grid-cols-5 gap-1.5 text-center shrink-0">
+        <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+          <span class="text-base leading-none">🍜</span>
+          <span class="text-[10px] font-semibold text-cocoa leading-tight">Mie</span>
+          <span class="text-[10px] font-extrabold text-basil leading-none">+10</span>
+        </div>
+        <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+          <span class="text-base leading-none">🍘</span>
+          <span class="text-[10px] font-semibold text-cocoa leading-tight">Kerupuk</span>
+          <span class="text-[10px] font-extrabold text-basil leading-none">+15</span>
+        </div>
+        <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+          <span class="text-base leading-none">🥚</span>
+          <span class="text-[10px] font-semibold text-cocoa leading-tight">Telur</span>
+          <span class="text-[10px] font-extrabold text-basil leading-none">+20</span>
+        </div>
+        <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+          <span class="text-base leading-none">🌶️</span>
+          <span class="text-[10px] font-semibold text-cocoa leading-tight">Cabe</span>
+          <span class="text-[10px] font-extrabold text-chili leading-none">+25</span>
+        </div>
+        <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
+          <span class="text-base leading-none">🪨</span>
+          <span class="text-[10px] font-semibold text-cocoa leading-tight">Bahaya</span>
+          <span class="text-[10px] font-extrabold text-red-600 leading-none">-1❤️</span>
+        </div>
       </div>
     </section>
 
@@ -2060,6 +2072,7 @@
       // On-screen hold buttons
       const bindHold = (id, key) => {
         const btn = document.getElementById(id);
+        if (!btn) return;
         btn.addEventListener('pointerdown', () => { catchGame.keys[key] = true; });
         btn.addEventListener('pointerup', () => { catchGame.keys[key] = false; });
         btn.addEventListener('pointerleave', () => { catchGame.keys[key] = false; });
