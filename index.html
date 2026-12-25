@@ -1449,12 +1449,20 @@
       function updateDbStatusPill() {
         const pill = document.getElementById('supabaseStatusPill');
         if (!pill) return;
-        if (supabaseReady) {
+        const txt = String(dbStatusText || '');
+        pill.title = txt;
+        if (txt.includes('Online Aktif') || txt.includes('🟢')) {
           pill.textContent = '● Online';
           pill.className = 'px-2.5 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-[10px] font-extrabold text-emerald-700 shrink-0 whitespace-nowrap';
-        } else {
-          pill.textContent = '● Offline';
+        } else if (txt.includes('Menghubungkan') || txt.includes('🟡')) {
+          pill.textContent = '● Memuat...';
           pill.className = 'px-2.5 py-1 rounded-full border border-amber-200 bg-amber-50 text-[10px] font-extrabold text-amber-800 shrink-0 whitespace-nowrap';
+        } else if (txt.includes('Error') || txt.includes('Gagal') || txt.includes('🔴')) {
+          pill.textContent = '● Error';
+          pill.className = 'px-2.5 py-1 rounded-full border border-red-200 bg-red-50 text-[10px] font-extrabold text-red-700 shrink-0 whitespace-nowrap';
+        } else {
+          pill.textContent = '● Lokal';
+          pill.className = 'px-2.5 py-1 rounded-full border border-sand bg-cream text-[10px] font-extrabold text-cocoa shrink-0 whitespace-nowrap';
         }
       }
 
