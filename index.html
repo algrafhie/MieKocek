@@ -81,6 +81,69 @@
       0% { transform: scale(0.85); opacity: 0.7; }
       100% { transform: scale(1.55); opacity: 0; }
     }
+
+    /* Spin Hub Button: crisp visual contrast between active (ready) & locked */
+    @keyframes spinBtnPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 6px 18px rgba(194, 65, 12, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.28);
+      }
+      50% {
+        transform: scale(1.055);
+        box-shadow: 0 10px 26px rgba(234, 88, 12, 0.48), inset 0 2px 6px rgba(255, 255, 255, 0.36);
+      }
+    }
+    @keyframes spinBtnRing {
+      0% {
+        transform: scale(1);
+        opacity: 0.72;
+      }
+      75%, 100% {
+        transform: scale(1.42);
+        opacity: 0;
+      }
+    }
+    #spinBtn {
+      position: absolute;
+      cursor: pointer;
+    }
+    #spinBtn:not(:disabled) {
+      background: linear-gradient(145deg, #EA580C 0%, #C2410C 58%, #9A3412 100%);
+      color: #FFFFFF;
+      border-color: #FFFDF9;
+      animation: spinBtnPulse 1.9s ease-in-out infinite;
+    }
+    #spinBtn:not(:disabled)::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2.5px solid rgba(245, 158, 11, 0.75);
+      pointer-events: none;
+      animation: spinBtnRing 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    #spinBtn:not(:disabled):active {
+      animation: none;
+      transform: scale(0.94);
+    }
+    #spinBtn:disabled {
+      cursor: not-allowed;
+      background: #E8DCCB;
+      color: rgba(107, 81, 65, 0.68);
+      border-color: #FFFDF9;
+      box-shadow: 0 2px 6px rgba(43, 27, 18, 0.08);
+      animation: none;
+    }
+
+    @keyframes heroWheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .hero-wheel-disc {
+      transform-origin: 60px 60px;
+      animation: heroWheelSpin 24s linear infinite;
+    }
+
     .tap-ripple {
       position: absolute;
       inset: 0;
@@ -487,120 +550,187 @@
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-5 pb-28 md:pb-10">
 
     <!-- ==================== VIEW: HOME ==================== -->
-    <section id="view-home" class="view-panel active space-y-5">
-      <!-- Hero Banner -->
-      <div class="bg-paper border border-sand rounded-2xl p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1.5 max-w-xl">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-chili/10 text-chili text-xs font-bold">
-            <span>🔥</span> Dimasak Dadakan · Tanpa Instal Aplikasi
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-espresso leading-tight">
-            Sambil Nunggu Antrian, Yuk Main!
-          </h1>
-          <p class="text-sm text-cocoa leading-relaxed">
-            Cukup scan barcode di gerobak. Putar roda berhadiah 1x per transaksi, atau cetak skor tertinggi di dua game santai sambil mie kamu dimasak.
-          </p>
+    <section id="view-home" class="view-panel active space-y-4">
+      <!-- Top Greeting + Compact Pills -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-cocoa">Dimasak Dadakan · Tanpa Instal</div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-espresso leading-tight">Sambil Ngantri, Kejar Diskon!</h1>
         </div>
-        <div class="flex sm:flex-col gap-2 shrink-0">
-          <button type="button" data-nav="wheel" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-chili hover:bg-chiliDark text-white font-bold text-sm shadow-pop transition">
-            Putar Roda →
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-nav="vouchers" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-extrabold text-espresso hover:bg-amber-100 transition">
+            <span class="text-sm leading-none shrink-0" aria-hidden="true">🪙</span>
+            <span id="homeKoinCount">0</span>
+            <span class="hidden sm:inline font-semibold text-cocoa">Koin</span>
           </button>
-          <button id="openQrPreviewBtn" type="button" class="px-4 py-2.5 rounded-xl bg-cream border border-sand text-espresso font-semibold text-sm hover:bg-sand/50 transition">
-            Lihat Barcode
+          <button type="button" data-nav="vouchers" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-paper border border-sand text-xs font-extrabold text-chili hover:bg-cream transition">
+            <span class="text-sm leading-none shrink-0" aria-hidden="true">🎟️</span>
+            <span id="homeVoucherCount">0</span>
+            <span class="hidden sm:inline font-semibold text-cocoa">Voucher</span>
           </button>
         </div>
       </div>
 
-      <!-- Simple Nickname (Tanpa Login) -->
-      <div class="bg-paper border border-sand rounded-2xl px-4 py-3 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <!-- 1. HERO PRIMARY ACTION CARD: Roda Keberuntungan -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#C2410C] via-[#D94E18] to-[#B91C1C] text-white p-5 sm:p-6 shadow-[0_12px_28px_rgba(194,65,12,0.25)]">
+        <div class="relative z-10 flex items-center justify-between gap-4">
+          <div class="space-y-2 max-w-[230px] sm:max-w-md">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold tracking-wide">
+              Berhadiah · 1x/Kode
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+              Roda Keberuntungan
+            </h2>
+            <p class="text-xs sm:text-sm text-orange-50/95 leading-relaxed">
+              Putar &amp; menangkan bonus toping, diskon order berikutnya, hingga gratis 1 porsi!
+            </p>
+            <div class="pt-1 flex flex-wrap items-center gap-2">
+              <button type="button" data-nav="wheel" class="px-5 py-2.5 rounded-full bg-[#FFFDF9] hover:bg-amber-50 text-espresso font-extrabold text-sm shadow-sm active:scale-95 transition">
+                Mulai Spin →
+              </button>
+              <button id="openQrPreviewBtn" type="button" class="px-3.5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/30 active:scale-95 transition">
+                Lihat Barcode
+              </button>
+            </div>
+          </div>
+
+          <!-- Decorative Duotone Spin Wheel Graphic -->
+          <div class="shrink-0 -mr-1 sm:mr-0 relative flex items-center justify-center">
+            <span class="pointer-events-none absolute inset-1 rounded-full bg-amber-200/25 blur-md"></span>
+            <svg class="relative w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_10px_20px_rgba(43,27,18,0.28)]" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="mkRimGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FDE68A"/>
+                  <stop offset="48%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#B45309"/>
+                </linearGradient>
+                <linearGradient id="mkHubGrad" x1="48" y1="48" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#EA580C"/>
+                  <stop offset="100%" stop-color="#9A3412"/>
+                </linearGradient>
+                <radialGradient id="mkWheelSheen" cx="38%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+                  <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="#2B1B12" stop-opacity="0.16"/>
+                </radialGradient>
+                <linearGradient id="mkPinGrad" x1="60" y1="3" x2="60" y2="23" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FEF3C7"/>
+                  <stop offset="100%" stop-color="#D97706"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Outer Metallic Gold Bezel -->
+              <circle cx="60" cy="60" r="53" fill="url(#mkRimGrad)" stroke="#78350F" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="45.2" fill="#7C2D12"/>
+
+              <!-- Rotating 8-Slice Wheel Disc -->
+              <g class="hero-wheel-disc">
+                <path d="M60 60 L60.00 16.00 A44 44 0 0 1 91.11 28.89 Z" fill="#FFFDF9" stroke="rgba(255,253,249,0.9)" stroke-width="1.2"/>
+                <path d="M60 60 L91.11 28.89 A44 44 0 0 1 104.00 60.00 Z" fill="#F59E0B" stroke="rgba(255,253,249,0.9)" stroke-width="1.2"/>
+                <path d="M60 60 L104.00 60.00 A44 44 0 0 1 91.11 91.11 Z" fill="#FFFDF9" stroke="rgba(255,253,249,0.9)" stroke-width="1.2"/>
+                <path d="M60 60 L91.11 91.11 A44 44 0 0 1 60.00 104.00 Z" fill="#B91C1C" stroke="rgba(255,253,249,0.9)" stroke-width="1.2"/>
+                <path d="M60 60 L60.00 104.00 A44 44 0 0 1 28.89 91.11 Z" fill="#FFFDF9" stroke="rgba(255,253,249,0.9)" stroke-width="1.2"/>
+                <path d="M60 60 L28.89 91.11 A44 44 0 0 1 16.00 60.00 Z" fill="#EA580C" stroke="rgba(255,253,249,0.9)" stroke-width="1.2"/>
+                <path d="M60 60 L16.00 60.00 A44 44 0 0 1 28.89 28.89 Z" fill="#FFFDF9" stroke="rgba(255,253,249,0.9)" stroke-width="1.2"/>
+                <path d="M60 60 L28.89 28.89 A44 44 0 0 1 60.00 16.00 Z" fill="#F59E0B" stroke="rgba(255,253,249,0.9)" stroke-width="1.2"/>
+              </g>
+
+              <!-- Rim Lights / Pegs -->
+              <circle cx="60.00" cy="11.00" r="1.9" fill="#FFFBEB"/>
+              <circle cx="84.50" cy="17.56" r="1.9" fill="#FFFBEB"/>
+              <circle cx="102.44" cy="35.50" r="1.9" fill="#FFFBEB"/>
+              <circle cx="109.00" cy="60.00" r="1.9" fill="#FFFBEB"/>
+              <circle cx="102.44" cy="84.50" r="1.9" fill="#FFFBEB"/>
+              <circle cx="84.50" cy="102.44" r="1.9" fill="#FFFBEB"/>
+              <circle cx="60.00" cy="109.00" r="1.9" fill="#FFFBEB"/>
+              <circle cx="35.50" cy="102.44" r="1.9" fill="#FFFBEB"/>
+              <circle cx="17.56" cy="84.50" r="1.9" fill="#FFFBEB"/>
+              <circle cx="11.00" cy="60.00" r="1.9" fill="#FFFBEB"/>
+              <circle cx="17.56" cy="35.50" r="1.9" fill="#FFFBEB"/>
+              <circle cx="35.50" cy="17.56" r="1.9" fill="#FFFBEB"/>
+
+              <!-- Subtle Gloss / Depth Overlay -->
+              <circle cx="60" cy="60" r="44" fill="url(#mkWheelSheen)"/>
+
+              <!-- Center Hub Cap (matches PUTAR button aesthetic) -->
+              <circle cx="60" cy="60" r="13.5" fill="#FFFDF9" stroke="#F59E0B" stroke-width="2"/>
+              <circle cx="60" cy="60" r="9.5" fill="url(#mkHubGrad)"/>
+              <path d="M54.5 56.5 A6.5 6.5 0 0 1 65 55.5" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+
+              <!-- Fixed Gold Pointer Pin -->
+              <g filter="none">
+                <path d="M60 22 L51.5 6.5 C51 5.2 51.9 3.8 53.3 3.8 L66.7 3.8 C68.1 3.8 69 5.2 68.5 6.5 Z" fill="url(#mkPinGrad)" stroke="#78350F" stroke-width="1.3" stroke-linejoin="round"/>
+                <circle cx="60" cy="9.2" r="2.2" fill="#FFFBEB"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <span class="pointer-events-none absolute -top-6 -right-6 w-28 h-28 rounded-full bg-white/10"></span>
+        <span class="pointer-events-none absolute -bottom-8 left-12 w-24 h-24 rounded-full bg-amber-300/15"></span>
+      </div>
+
+      <!-- 2. SECONDARY GAMES (Side-by-Side Balanced Cards) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-sm font-extrabold text-espresso">Game Seru Lainnya</h2>
+          <span class="text-[11px] font-semibold text-cocoa">Batas 3x/hari</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" data-nav="catch" class="text-left bg-paper border border-sand rounded-2xl p-4 shadow-card hover:border-chili/40 active:scale-[0.98] transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center">
+                <span class="text-2xl leading-none" aria-hidden="true">🍜</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-cream border border-sand text-[10px] font-bold text-cocoa">45 dtk</span>
+            </div>
+            <div class="space-y-1">
+              <div class="font-extrabold text-sm text-espresso leading-tight">Tangkap Mie</div>
+              <p class="text-[11px] text-cocoa leading-snug">Geser mangkok, tangkap mie &amp; cabe!</p>
+            </div>
+            <div class="pt-0.5 flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-cocoa">Rekor: <strong id="homeBestCatch" class="text-espresso">0</strong></span>
+              <span class="font-extrabold text-chili">Main →</span>
+            </div>
+          </button>
+
+          <button type="button" data-nav="shake" class="text-left bg-paper border border-sand rounded-2xl p-4 shadow-card hover:border-chili/40 active:scale-[0.98] transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center justify-center">
+                <span class="text-2xl leading-none" aria-hidden="true">🥢</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-cream border border-sand text-[10px] font-bold text-cocoa">15 dtk</span>
+            </div>
+            <div class="space-y-1">
+              <div class="font-extrabold text-sm text-espresso leading-tight">Kocek Mangkok</div>
+              <p class="text-[11px] text-cocoa leading-snug">Ketuk cepat aduk bumbu merata!</p>
+            </div>
+            <div class="pt-0.5 flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-cocoa">Rekor: <strong id="homeBestShake" class="text-espresso">0</strong></span>
+              <span class="font-extrabold text-chili">Main →</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. CALM NICKNAME STRIP (Tanpa Login) -->
+      <div class="bg-paper border border-sand rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center text-sm shrink-0">👋</div>
+          <div class="w-8 h-8 rounded-full bg-cream border border-sand flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8.5" r="3.5" fill="#FDE68A" stroke="#2B1B12" stroke-width="1.8"/>
+              <path d="M5.5 19.5C6.8 15.8 9.2 14 12 14s5.2 1.8 6.5 5.5" fill="#FEE2E2" stroke="#2B1B12" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div class="min-w-0">
             <div id="nicknameDisplayTitle" class="text-xs font-extrabold text-espresso truncate">Masuk Tanpa Login — Isi Nama Panggilan</div>
             <div class="text-[11px] text-cocoa">Cukup 1x isi untuk tampil di papan peringkat.</div>
           </div>
         </div>
         <form id="nicknameForm" class="flex items-center gap-1.5 shrink-0">
-          <input id="nicknameInput" type="text" maxlength="16" placeholder="Mis. Raka" autocomplete="off" class="w-32 sm:w-36 px-3 py-1.5 rounded-xl bg-cream border border-sand text-xs font-bold text-espresso focus:outline-none focus:border-chili" />
-          <button type="submit" class="px-3 py-1.5 rounded-xl bg-espresso hover:bg-cocoa text-white text-xs font-bold transition">Simpan</button>
+          <input id="nicknameInput" type="text" maxlength="16" placeholder="Mis. Raka" autocomplete="off" class="flex-1 sm:w-36 px-3 py-1.5 rounded-xl bg-cream border border-sand text-xs font-bold text-espresso focus:outline-none focus:border-chili" />
+          <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-espresso hover:bg-cocoa text-white text-xs font-bold transition">Simpan</button>
         </form>
       </div>
-
-      <!-- Quick Stats Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-paper border border-sand rounded-xl p-3.5 text-center shadow-card">
-          <div class="text-[11px] font-semibold uppercase tracking-wide text-cocoa">Voucher Aktif</div>
-          <div id="homeVoucherCount" class="text-xl font-extrabold text-chili mt-0.5">0</div>
-        </div>
-        <div class="bg-paper border border-sand rounded-xl p-3.5 text-center shadow-card">
-          <div class="text-[11px] font-semibold uppercase tracking-wide text-cocoa">Koin Mie</div>
-          <div id="homeKoinCount" class="text-xl font-extrabold text-mustard mt-0.5">0</div>
-        </div>
-        <div class="bg-paper border border-sand rounded-xl p-3.5 text-center shadow-card">
-          <div class="text-[11px] font-semibold uppercase tracking-wide text-cocoa">Skor Tangkap</div>
-          <div id="homeBestCatch" class="text-xl font-extrabold text-espresso mt-0.5">0</div>
-        </div>
-        <div class="bg-paper border border-sand rounded-xl p-3.5 text-center shadow-card">
-          <div class="text-[11px] font-semibold uppercase tracking-wide text-cocoa">Skor Kocek</div>
-          <div id="homeBestShake" class="text-xl font-extrabold text-espresso mt-0.5">0</div>
-        </div>
-      </div>
-
-      <!-- 3 Game Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Game 1 -->
-        <article class="bg-paper border border-sand rounded-2xl p-5 shadow-card flex flex-col justify-between gap-4">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-chili/10 text-2xl flex items-center justify-center">🎡</div>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-chili/10 text-chili">Berhadiah</span>
-            </div>
-            <h2 class="text-lg font-extrabold text-espresso">Roda Keberuntungan</h2>
-            <p class="text-xs text-cocoa leading-relaxed">
-              1x putar per kode transaksi. Peluang dapat bonus toping, diskon <em>next order</em>, hingga jackpot gratis 1 porsi!
-            </p>
-          </div>
-          <button type="button" data-nav="wheel" class="w-full py-2.5 rounded-xl bg-chili hover:bg-chiliDark text-white font-bold text-sm transition">
-            Main Roda
-          </button>
-        </article>
-
-        <!-- Game 2 -->
-        <article class="bg-paper border border-sand rounded-2xl p-5 shadow-card flex flex-col justify-between gap-4">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-mustard/15 text-2xl flex items-center justify-center">🍜</div>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-mustard/15 text-mustard">45 Detik</span>
-            </div>
-            <h2 class="text-lg font-extrabold text-espresso">Tangkap Mie &amp; Cabe</h2>
-            <p class="text-xs text-cocoa leading-relaxed">
-              Geser mangkok untuk menangkap mie, kerupuk, telur, dan cabe merah. Hindari yang gosong supaya nyawa tetap utuh!
-            </p>
-          </div>
-          <button type="button" data-nav="catch" class="w-full py-2.5 rounded-xl bg-espresso hover:bg-cocoa text-white font-bold text-sm transition">
-            Main Tangkap
-          </button>
-        </article>
-
-        <!-- Game 3 -->
-        <article class="bg-paper border border-sand rounded-2xl p-5 shadow-card flex flex-col justify-between gap-4">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-basil/10 text-2xl flex items-center justify-center">🥢</div>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-basil/10 text-basil">15 Detik</span>
-            </div>
-            <h2 class="text-lg font-extrabold text-espresso">Kocek Mangkok!</h2>
-            <p class="text-xs text-cocoa leading-relaxed">
-              Ketuk layar secepat kilat untuk mengocok mie &amp; bumbu sampai merata. Kejar gelar <em>Raja Kocek</em> hari ini!
-            </p>
-          </div>
-          <button type="button" data-nav="shake" class="w-full py-2.5 rounded-xl bg-espresso hover:bg-cocoa text-white font-bold text-sm transition">
-            Main Kocek
-          </button>
-        </article>
-      </div>
-
-
 
       <!-- Powered by Muzzah Footer -->
       <div class="pt-1 pb-2 flex items-center justify-center gap-1.5 text-[11px] font-medium text-cocoa/85">
@@ -707,32 +837,32 @@
         </div>
       </div>
 
-      <!-- Item Guide (Uniform 5-column cards) -->
+      <!-- Item Guide (Uniform 5-column emoji cards matching bottom nav) -->
       <div class="grid grid-cols-5 gap-1.5 text-center shrink-0">
         <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
-          <span class="text-base leading-none">🍜</span>
+          <span class="text-xl leading-none" aria-hidden="true">🍜</span>
           <span class="text-[10px] font-semibold text-cocoa leading-tight">Mie</span>
           <span class="text-[10px] font-extrabold text-basil leading-none">+10</span>
         </div>
         <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
-          <span class="text-base leading-none">🍘</span>
+          <span class="text-xl leading-none" aria-hidden="true">🍘</span>
           <span class="text-[10px] font-semibold text-cocoa leading-tight">Kerupuk</span>
           <span class="text-[10px] font-extrabold text-basil leading-none">+15</span>
         </div>
         <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
-          <span class="text-base leading-none">🥚</span>
+          <span class="text-xl leading-none" aria-hidden="true">🥚</span>
           <span class="text-[10px] font-semibold text-cocoa leading-tight">Telur</span>
           <span class="text-[10px] font-extrabold text-basil leading-none">+20</span>
         </div>
         <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
-          <span class="text-base leading-none">🌶️</span>
+          <span class="text-xl leading-none" aria-hidden="true">🌶️</span>
           <span class="text-[10px] font-semibold text-cocoa leading-tight">Cabe</span>
-          <span class="text-[10px] font-extrabold text-chili leading-none">+25</span>
+          <span class="text-[10px] font-extrabold text-basil leading-none">+25</span>
         </div>
         <div class="bg-paper border border-sand rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5">
-          <span class="text-base leading-none">🪨</span>
+          <span class="text-xl leading-none" aria-hidden="true">🪨</span>
           <span class="text-[10px] font-semibold text-cocoa leading-tight">Bahaya</span>
-          <span class="text-[10px] font-extrabold text-red-600 leading-none">-1❤️</span>
+          <span class="text-[10px] font-extrabold text-chili leading-none">-1💗</span>
         </div>
       </div>
     </section>
@@ -868,28 +998,28 @@
   <nav aria-label="Navigasi bawah" class="md:hidden fixed bottom-3 inset-x-3 z-30 pb-[env(safe-area-inset-bottom)] pointer-events-none">
     <div class="pointer-events-auto max-w-md mx-auto bg-paper/95 backdrop-blur-md border border-sand rounded-3xl px-1.5 py-1.5 shadow-[0_10px_30px_rgba(43,27,18,0.14)] grid grid-cols-5 gap-1">
       <button type="button" data-nav="home" class="nav-btn-mobile relative flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-[10px] font-bold transition-all duration-200">
-        <span class="nav-indicator hidden absolute -top-0.5 w-6 h-1 rounded-full bg-chili"></span>
-        <span class="nav-icon text-lg leading-none transition-transform duration-200">🏠</span>
+        <span class="nav-indicator hidden absolute -top-0.5 w-7 h-1 rounded-full bg-chili"></span>
+        <span class="nav-icon text-xl leading-none transition-transform duration-200">🏠</span>
         <span>Beranda</span>
       </button>
       <button type="button" data-nav="wheel" class="nav-btn-mobile relative flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-[10px] font-bold transition-all duration-200">
-        <span class="nav-indicator hidden absolute -top-0.5 w-6 h-1 rounded-full bg-chili"></span>
-        <span class="nav-icon text-lg leading-none transition-transform duration-200">🎡</span>
+        <span class="nav-indicator hidden absolute -top-0.5 w-7 h-1 rounded-full bg-chili"></span>
+        <span class="nav-icon text-xl leading-none transition-transform duration-200">🎡</span>
         <span>Roda</span>
       </button>
       <button type="button" data-nav="catch" class="nav-btn-mobile relative flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-[10px] font-bold transition-all duration-200">
-        <span class="nav-indicator hidden absolute -top-0.5 w-6 h-1 rounded-full bg-chili"></span>
-        <span class="nav-icon text-lg leading-none transition-transform duration-200">🍜</span>
+        <span class="nav-indicator hidden absolute -top-0.5 w-7 h-1 rounded-full bg-chili"></span>
+        <span class="nav-icon text-xl leading-none transition-transform duration-200">🍜</span>
         <span>Tangkap</span>
       </button>
       <button type="button" data-nav="shake" class="nav-btn-mobile relative flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-[10px] font-bold transition-all duration-200">
-        <span class="nav-indicator hidden absolute -top-0.5 w-6 h-1 rounded-full bg-chili"></span>
-        <span class="nav-icon text-lg leading-none transition-transform duration-200">🥢</span>
+        <span class="nav-indicator hidden absolute -top-0.5 w-7 h-1 rounded-full bg-chili"></span>
+        <span class="nav-icon text-xl leading-none transition-transform duration-200">🥢</span>
         <span>Kocek</span>
       </button>
       <button type="button" data-nav="vouchers" class="nav-btn-mobile relative flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-[10px] font-bold transition-all duration-200">
-        <span class="nav-indicator hidden absolute -top-0.5 w-6 h-1 rounded-full bg-chili"></span>
-        <span class="nav-icon text-lg leading-none transition-transform duration-200">🎟️</span>
+        <span class="nav-indicator hidden absolute -top-0.5 w-7 h-1 rounded-full bg-chili"></span>
+        <span class="nav-icon text-xl leading-none transition-transform duration-200">🎟️</span>
         <span>Voucher</span>
         <span id="mobileVoucherDot" class="hidden absolute top-1 right-2.5 w-4 h-4 rounded-full bg-chili text-white text-[9px] font-bold flex items-center justify-center shadow-sm">0</span>
       </button>
